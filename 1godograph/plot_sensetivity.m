@@ -19,34 +19,15 @@ clear; clc; close all;
 % % num = conv([1 2], [1 4]);
 % % den = conv([1 6 0], [1, 2*(-a), a^2+b^2]);
 
-% num_sys = conv([1 2], [1 4]);
-% den_sys = conv([1 0], conv([1 -1], [1 6]));
-% W = tf(num_sys, den_sys);
-% 
-% num_sys = conv([1 2], [1 4]);
-% den_sys = conv([1 0], conv([1 -1], [1 6]));
-% K = tf(num_sys, den_sys);
-% 
-% T_open = W*K;
+num_sys = conv([1 2], [1 4]);
+den_sys = conv([1 0], conv([1 -1], [1 6]));
+W = tf(num_sys, den_sys);
 
+num_sys = conv([1 2], [1 4]);
+den_sys = conv([1 0], conv([1 -1], [1 6]));
+K = tf(num_sys, den_sys);
 
-sys_num = conv([1 2], [1 4]);    % (s+2)(s+4) = s^2 + 6s + 8
-sys_den = conv([1 0], conv([1 -1], [1 6]));  % s(s-1)(s+6) = s^3 + 5s^2 - 6s
-W = tf(sys_num, sys_den);
-% Регулятор
-% K = 0.1;
-% T = 10;
-% ksi = 5;
-% num = [T^2 2*ksi*T 1];
-% den = [1 0];
-% W_reg = tf(K * num, den);
-K = 10;
-K_i = 1;
-K_d = 1;
-W_reg = tf(K, 1) + tf([K_d 0], 1) + tf(K_i, [1 0]);
-% Итог
-T_open = W*W_reg;
-
+T_open = W*K;
 
 k1 = 0.5;
 k2 = 1.5;
