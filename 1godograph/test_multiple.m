@@ -1,14 +1,16 @@
 close all
 
-p = 50;
+p = 30;
 
-T_open = cell(1, 3);
-T = cell(1, 3);
-for i = 1:3
+N = 6;
+T_open = cell(1, N);
+T_closed = cell(1, N);
+for i = 1:N
     W = createTF( ...
         'num_k', [-2, -4], ...
         'den_k', [+1, 0, -6], ...
         'p', p);
+
     W_reg = createTF( ...
         'num_k_2', [-4 3], ...
         'den_k', [-2, -4], ...
@@ -16,8 +18,8 @@ for i = 1:3
         'p', p);
     
     T_open{i} = W_reg * W;
-    T{i} = feedback(T_open{i}, 1);
+    T_closed{i} = feedback(T_open{i}, 1);
 end
 
 render_godograph(T_open{1})
-step_multiple(T{1}, T{2}, T{3})
+step_multiple(T_closed)

@@ -17,4 +17,4 @@ T_closed = feedback(T_open, 1);
 
 render_godograph(T_open)
 plot_single(T_closed)
-step_multiple(T_open)
+step_multiple(T_closed)
