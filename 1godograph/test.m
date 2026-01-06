@@ -1,19 +1,20 @@
-% 1. Задаем передаточную функцию разомкнутой системы
-num_sys = conv([1 2], [1 4]);
-den_sys = conv([1 0], conv([1 -1], [1 6]));
-W = tf(num_sys, den_sys);
+close all
 
-re = 4;
-im = 3;
-num_reg = conv([1 re], [1 re]) + [0 0 im^2];
-den_reg = conv([1 4], [1 2]);
+num_k = [2, 4];
+den_k = [-1, 0, 6];
+W = createTF(num_k, den_k);
+
+num_k = 1;
+den_k = [2 4];
+num_k_2 = [4 3];
 
 K = 20;
 W_reg = tf(K * num_reg, den_reg);
 
+
 T_open = W*W_reg;
 T_closed = feedback(T_open, 1);
 
-% render_godograph(T_open)
+render_godograph(T_open)
 plot_single(T_closed)
-plot_sensetivity(T_open)
+% plot_sensetivity(T_open)

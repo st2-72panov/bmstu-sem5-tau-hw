@@ -1,0 +1,22 @@
+close all
+
+num_k = [2, 4];
+den_k = [1, 0, 6];
+W = createTF(num_k, den_k);
+
+num_k_2 = [];
+re = 4;
+im = 3;
+num_reg = conv([1 re], [1 re]) + [0 0 im^2];
+den_reg = conv([1 4], [1 2]);
+
+K = 20;
+W_reg = tf(K * num_reg, den_reg);
+
+
+T_open = W*W_reg;
+T_closed = feedback(T_open, 1);
+
+render_godograph(T_open)
+plot_single(T_closed)
+% plot_sensetivity(T_open)
