@@ -42,18 +42,25 @@ function step_multiple(T_cell)
     brush_width = 2.5;
     
     % Использование встроенной палитры цветов
-    % 'lines' дает разные цвета, но можно использовать и другие палитры
     colors = lines(N);  % Встроенная палитра с хорошими различимыми цветами
     
-    % Рисуем графики в порядке убывания времени установления
+    % Сортируем системы по времени переходного процесса (убывание)
     [~, order_idx] = sort(settling_times, 'descend');
     
+    % Создаем маппинг для нумерации систем (чем меньше время, тем меньше номер)
+    [~, sorted_by_settling_asc] = sort(settling_times, 'ascend');
+    system_numbers = zeros(1, N);
+    for i = 1:N
+        system_numbers(sorted_by_settling_asc(i)) = i;
+    end
+    
+    % Рисуем графики в порядке убывания времени установления
     for i = 1:N
         idx = order_idx(i);
         plot(t_data{idx}, y_data{idx}, ...
             'Color', colors(i,:), ...
             'LineWidth', brush_width, ...
-            'LineStyle', '--');
+            'LineStyle', '-');
     end
     
     grid on;
@@ -71,30 +78,31 @@ function step_multiple(T_cell)
     ax.LineWidth = 1.5;
     
     % Определяем общие пределы по осям
-    all_t = zeros(N);
-    all_y = cells(1, N);
+    all_t = [];
+    all_y = [];
     for i = 1:N
-        all_t{i} = t_data{i};
-        all_y{i} = y_data{i};
+        all_t = [all_t; t_data{i}];
+        all_y = [all_y; y_data{i}];
     end
     ax.XLim = [0, max(all_t)];
     ax.YLim = [0, max(all_y) * 1.1];
     
-    % Легенда с номерами систем в порядке их построения
-    legend_str = cell(1, N);
-    for i = 1:N
-        legend_str{i} = sprintf('Система %d', order_idx(i));
-    end
-    
-    legend(legend_str, 'FontSize', 12, 'FontWeight', 'bold', 'Location', 'northeast');
+    % % Легенда с нумерацией по времени переходного процесса
+    % legend_str = cell(1, N);
+    % for i = 1:N
+    %     idx = order_idx(i);
+    %     legend_str{i} = sprintf('%d', system_numbers(idx));
+    % end
+    % 
+    % legend(legend_str, 'FontSize', 12, 'FontWeight', 'bold', 'Location', 'northeast');
     
     % АННОТАЦИЯ С ХАРАКТЕРИСТИКАМИ ВСЕХ СИСТЕМ
     % Формируем текст в порядке построения (от наибольшего к наименьшему времени)
     text_str = '';
     for i = 1:N
         idx = order_idx(i);
-        text_str = sprintf('%s%d) η = %.1f%%, Tпп = %.3f с\n', ...
-            text_str, idx, info{idx}.Overshoot, info{idx}.SettlingTime);
+        text_str = sprintf('%s– η = %.1f%%, Tпп = %.3f с\n', ...
+            text_str, system_numbers(idx), info{idx}.Overshoot, info{idx}.SettlingTime);
     end
     
     % Удаляем последний символ перевода строки
