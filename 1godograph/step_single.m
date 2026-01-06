@@ -1,4 +1,4 @@
-function plot_single(T_closed)
+function step_single(T_closed)
     % Получение данных переходного процесса
     [y, t] = step(T_closed);
     info = stepinfo(T_closed);

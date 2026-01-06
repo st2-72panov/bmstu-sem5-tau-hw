@@ -1,29 +1,55 @@
-function W = createTF(num_k, den_k, num_k_2, den_k_2)
-% Формирование полиномов из вещественных корней
+function W = createTF(varargin)
+
+% Обработка именованных аргументов
+p = inputParser;
+addParameter(p, 'num_k', []);
+addParameter(p, 'den_k', []);
+addParameter(p, 'num_k_2', []);
+addParameter(p, 'den_k_2', []);
+addParameter(p, 'K', 1);
+addParameter(p, 'p', 0);
+parse(p, varargin{:});
+args = p.Results;
+
+% Применение изменчивости параметров
+if args.p > 0
+    rng('shuffle');
+    perturb = @(x) x .* (1 + args.p/100 * (2*rand(size(x))-1));
+    args.num_k = perturb(args.num_k);
+    args.den_k = perturb(args.den_k);
+    args.num_k_2 = perturb(args.num_k_2);
+    args.den_k_2 = perturb(args.den_k_2);
+    args.K = perturb(args.K);
+end
+
+% Формирование полиномов
+% Первая степень
 num = 1; den = 1;
 
-for k = num_k(:)'
-    num = conv(num, [1, k]);
+for k = args.num_k(:)'
+    num = conv(num, [1, -k]);
 end
 
-for k = den_k(:)'
-    den = conv(den, [1, k]);
+for k = args.den_k(:)'
+    den = conv(den, [1, -k]);
 end
 
-% Формирование полиномов из комплексных пар
-if nargin > 2 && ~isempty(num_k_2)
-    for k = num_k_2'
-        num = conv(num, [1, 2*k(1), k(1)^2 + k(2)^2]);
+% Вторая степень
+if ~isempty(args.num_k_2)
+    for k = args.num_k_2'
+        num = conv(num, [1, -2*k(1), k(1)^2 + k(2)^2]);
     end
 end
 
-if nargin > 3 && ~isempty(den_k_2)
-    for k = den_k_2'
-        den = conv(den, [1, 2*k(1), k(1)^2 + k(2)^2]);
+if ~isempty(args.den_k_2)
+    for k = args.den_k_2'
+        den = conv(den, [1, -2*k(1), k(1)^2 + k(2)^2]);
     end
 end
 
 % Создание передаточной функции
+num = num * args.K;
+
 W = tf(num, den);
 
 

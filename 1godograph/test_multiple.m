@@ -1,0 +1,23 @@
+close all
+
+p = 50;
+
+T_open = cell(1, 3);
+T = cell(1, 3);
+for i = 1:3
+    W = createTF( ...
+        'num_k', [-2, -4], ...
+        'den_k', [+1, 0, -6], ...
+        'p', p);
+    W_reg = createTF( ...
+        'num_k_2', [-4 3], ...
+        'den_k', [-2, -4], ...
+        'K', 20, ...
+        'p', p);
+    
+    T_open{i} = W_reg * W;
+    T{i} = feedback(T_open{i}, 1);
+end
+
+render_godograph(T_open{1})
+step_multiple(T{1}, T{2}, T{3})
