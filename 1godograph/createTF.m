@@ -14,7 +14,8 @@ args = p.Results;
 % Применение изменчивости параметров
 if args.p > 0
     rng('shuffle');
-    perturb = @(x) x .* (1 + args.p/100 * (2*rand(size(x))-1));
+    sigma = args.p / 200;
+    perturb = @(x) x .* (1 + sigma * randn(size(x)));
     args.num_k = perturb(args.num_k);
     args.den_k = perturb(args.den_k);
     args.num_k_2 = perturb(args.num_k_2);
